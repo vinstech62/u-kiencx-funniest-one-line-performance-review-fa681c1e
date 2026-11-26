@@ -21,9 +21,19 @@ MAX_CHARS = 140
 
 
 def validate(line: str) -> None:
-    """Guard the gate before writing: one non-blank line, 1-140 chars."""
+    """Guard the gate before writing: one non-blank line, 1-140 chars.
+
+    Strict on whitespace: no leading/trailing whitespace and no
+    double spaces inside the line — a clean single line is part of
+    the quality gate, and a stray double space would cost a
+    character without adding anything.
+    """
     if not line or not line.strip():
         raise ValueError("entry must not be empty or only whitespace")
+    if line != line.strip():
+        raise ValueError("entry must not have leading or trailing whitespace")
+    if "  " in line:
+        raise ValueError("entry must not contain double spaces")
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be exactly one line")
     if len(line) > MAX_CHARS:
